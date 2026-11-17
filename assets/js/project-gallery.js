@@ -33,17 +33,23 @@
  function pauseAndClear(){video.pause();video.preload='none';video.removeAttribute('src');video.load();}
  function animateMedia(el,direction){if(motion.matches||!el.animate)return;el.animate([{opacity:.25,transform:'translateX('+(direction*18)+'px) scale(1.012)',clipPath:'inset(0 2% 0 2%)'},{opacity:1,transform:'none',clipPath:'inset(0 0 0 0)'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});}
  function sync(){
-  var item=items[index],label=item.type==='video'?copy.film:(item.alt&&item.alt!=='Project image'&&item.alt!=='صورة من المشروع'&&item.alt.indexOf(ar?'فيديو':'film')!==-1?item.alt:copy.image+' '+(index+1));
+  var item=items[index],label=item.type==='video'?(item.label||copy.film):(item.alt&&item.alt!=='Project image'&&item.alt!=='صورة من المشروع'&&item.alt.indexOf(ar?'فيديو':'film')!==-1?item.alt:copy.image+' '+(index+1));
   count.textContent=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');status.textContent=label;
   Array.from(thumbs.children).forEach(function(button,i){button.setAttribute('aria-selected',String(i===index));button.tabIndex=i===index?0:-1;});
-  var selected=thumbs.children[index];if(selected){stage.setAttribute('aria-labelledby',selected.id);selected.scrollIntoView({block:'nearest',inline:'nearest',behavior:motion.matches?'instant':'smooth'});}
+  var selected=thumbs.children[index];if(selected){
+   stage.setAttribute('aria-labelledby',selected.id);
+   // Scroll only the thumbnail strip; scrolling ancestors can hide the mobile stage.
+   var itemBounds=selected.getBoundingClientRect(),stripBounds=thumbs.getBoundingClientRect();
+   var shift=itemBounds.left<stripBounds.left?itemBounds.left-stripBounds.left-4:itemBounds.right>stripBounds.right?itemBounds.right-stripBounds.right+4:0;
+   if(shift)thumbs.scrollBy({left:shift,behavior:motion.matches?'instant':'smooth'});
+  }
   zoomButton.disabled=item.type==='video';
  }
  function show(next,animate){
   if(!items.length)return;var previous=index;index=(next+items.length)%items.length;var token=++generation,item=items[index],direction=(index>=previous?1:-1)*(ar?-1:1);
   resetZoom();pauseAndClear();error.hidden=true;setBusy(true);sync();
   if(item.type==='video'){
-   images.forEach(function(im){im.hidden=true;});video.hidden=false;video.preload='metadata';video.poster=item.poster||'';video.muted=true;video.setAttribute('aria-label',title.textContent+' · '+copy.film);
+   images.forEach(function(im){im.hidden=true;});video.hidden=false;video.preload='metadata';video.poster=item.poster||'';video.muted=true;video.setAttribute('aria-label',title.textContent+' · '+(item.label||copy.film));
    video.onloadedmetadata=function(){if(token===generation)setBusy(false);};
    video.onloadeddata=function(){if(token!==generation)return;setBusy(false);};video.onerror=function(){if(video.hasAttribute('src'))fail(token);};
    video.src=innerWidth<=760&&item.mobile?item.mobile:item.src;
@@ -62,7 +68,7 @@
  }
  function buildThumbs(){
   thumbs.replaceChildren();items.forEach(function(item,i){
-   var button=document.createElement('button'),img=document.createElement('img');button.type='button';button.className='gallery-thumb';button.id='pm-thumb-'+i;button.setAttribute('role','tab');button.setAttribute('aria-controls','pm-stage');button.setAttribute('aria-label',copy.show+' '+(item.type==='video'?copy.film:copy.image+' '+(i+1)));
+   var button=document.createElement('button'),img=document.createElement('img');button.type='button';button.className='gallery-thumb';button.id='pm-thumb-'+i;button.setAttribute('role','tab');button.setAttribute('aria-controls','pm-stage');button.setAttribute('aria-label',copy.show+' '+(item.type==='video'?(item.label||copy.film):copy.image+' '+(i+1)));
    img.src=item.thumb||item.poster||item.mobile||item.src;img.alt='';img.loading='lazy';img.decoding='async';button.appendChild(img);
    if(item.type==='video'){var icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','currentColor');icon.setAttribute('aria-hidden','true');var shape=document.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d','m9 5 11 7-11 7Z');icon.appendChild(shape);button.appendChild(icon);}
    button.addEventListener('click',function(){show(i,true);});
