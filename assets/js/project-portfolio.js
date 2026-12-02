@@ -5,18 +5,30 @@
  var form=document.querySelector('[data-work-filters]');
  var ar=document.documentElement.lang==='ar';
  if(form){
-  var buttons=Array.from(form.querySelectorAll('[data-category]')),category='all',cards=Array.from(document.querySelectorAll('[data-work-group]'));
+  var buttons=Array.from(form.querySelectorAll('[data-category]')),cards=Array.from(document.querySelectorAll('[data-work-group]'));
+  var byCategory=new Map(buttons.map(function(button){return [button.dataset.category,button];}));
+  var subgroups=Array.from(form.querySelectorAll('[data-work-parent]'));
+  var category=new URL(location.href).searchParams.get('category');
+  if(!byCategory.has(category))category='all';
   var count=document.querySelector('[data-work-count]'),empty=document.querySelector('[data-work-empty]'),reset=Array.from(document.querySelectorAll('[data-work-reset]'));
   function apply(save){
    document.dispatchEvent(new Event('work:beforefilter'));
    var visible=0;
-   cards.forEach(function(card){card.hidden=!(category==='all'||card.dataset.workGroup===category);if(!card.hidden)visible++;});
-   buttons.forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.category===category));});
+   var selected=byCategory.get(category),parent=selected.dataset.parentCategory||category;
+   cards.forEach(function(card){
+    var group=card.dataset.workGroup,button=byCategory.get(group);
+    card.hidden=!(category==='all'||group===category||(button&&button.dataset.parentCategory===category));
+    if(!card.hidden)visible++;
+   });
+   buttons.forEach(function(button){
+    button.setAttribute('aria-pressed',String(button===selected));
+    if(button.hasAttribute('aria-expanded'))button.setAttribute('aria-expanded',String(button.dataset.category===parent));
+   });
+   subgroups.forEach(function(subgroup){subgroup.hidden=subgroup.dataset.workParent!==parent;});
    count.textContent=visible.toLocaleString(ar?'ar':'en');empty.hidden=visible>0;
    if(save){var url=new URL(location.href);if(category==='all')url.searchParams.delete('category');else url.searchParams.set('category',category);url.searchParams.delete('q');try{history.replaceState(null,'',url.href);}catch(ignore){}}
    document.dispatchEvent(new Event('work:filter'));
   }
-  var initial=new URL(location.href);if(buttons.some(function(button){return button.dataset.category===initial.searchParams.get('category');}))category=initial.searchParams.get('category');
   buttons.forEach(function(button){button.addEventListener('click',function(){if(category===button.dataset.category)return;category=button.dataset.category;apply(true);});});
   reset.forEach(function(button){button.addEventListener('click',function(){category='all';apply(true);buttons[0].focus();});});apply(false);
  }

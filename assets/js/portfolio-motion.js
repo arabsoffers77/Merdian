@@ -61,7 +61,7 @@
  document.addEventListener('work:filter',function(){document.querySelectorAll('[data-work-grid] .work-card').forEach(function(card){if(card.hidden)return;if(!allowed()){card.dataset.workEntrance='shown';return;}var before=filterRects.get(card),after=card.getBoundingClientRect();if(before){card.dataset.workEntrance='shown';var dx=before.left-after.left,dy=before.top-after.top;if(Math.abs(dx)+Math.abs(dy)>2)animate(card,[{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:700,easing:arrivalEase});}else{card.dataset.workEntrance='pending';if(after.top<innerHeight*.9&&after.bottom>0)revealCard(card,columnDelay(card));else if(entranceObserver)entranceObserver.observe(card);}});animate(document.querySelector('.work-result'),[{opacity:.4},{opacity:1}],{duration:240});});
 
  // Project lead is the only scroll-driven photographic plane.
- var lead=document.querySelector('.work-lead');
+ var lead=document.querySelector('.work-lead:not(.work-lead--limited):not(.work-lead--static)');
  if(lead&&allowed()&&window.gsap&&window.ScrollTrigger){
   gsap.registerPlugin(ScrollTrigger);
   var plane=gsap.fromTo(lead.querySelector('img'),{yPercent:-2,scale:1.065},{yPercent:2,scale:1.065,ease:'none',scrollTrigger:{trigger:lead,start:'top bottom',end:'bottom top',scrub:.8}});
