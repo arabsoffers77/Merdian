@@ -240,12 +240,8 @@ body:not(.nav-ready) .hero-sequence-nav{display:none}
 .email-entry a{display:block;overflow-wrap:anywhere;text-align:start;direction:ltr;unicode-bidi:isolate}
 .footer-email-list .email-entry a{font-size:12px;line-height:1.7}
 .footer-email-list .email-entry+.email-entry{margin-top:12px}
-.phone-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:20px;font-variant-numeric:tabular-nums}
-[dir=rtl] .phone-links{align-items:flex-start}
 .contact-email-list{margin-top:28px}
 .contact-email-list .email-entry a{font-size:clamp(16px,2vw,25px);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
-.contact-phones{margin-top:48px}
-.contact-phones .phone-links{font-size:clamp(20px,2.2vw,29px)}
 .office-directory>h2{margin-bottom:30px}
 .office-directory .office-entry{padding-block:22px;border-top:var(--hair)}
 .office-directory .office-entry+.office-entry{margin-top:0}
